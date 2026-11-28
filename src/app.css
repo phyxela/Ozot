@@ -1,83 +1,57 @@
 /*
- * Ozot visual system — "frosted glass".
- * White, translucent panels floating over soft blue light. Panels blur what's behind them
- * (backdrop-filter) and carry a thin bright edge, like frosted glass catching light.
- * No web fonts or images: everything is CSS, so nothing is fetched from elsewhere.
+ * Ozot visual system.
+ * White panels with a light frost over a pale blue page. One accent colour (blue);
+ * red and amber are used only to mean "sensitive" and "worth checking".
+ * Small corner radii, thin borders, no gradients on text or controls.
+ * No web fonts or images: nothing is fetched from elsewhere.
  */
 :root {
-  /* Blues */
-  --blue-950: #0a1f4d;
-  --blue-800: #133a8a;
-  --blue-600: #1d5bd8;
-  --blue-500: #2f6ff0;
-  --blue-300: #8fb6ff;
-  --blue-100: #dce8ff;
-  --blue-50: #eef4ff;
-
-  /* Surfaces */
-  --bg: #f4f8ff;
-  --glass: rgb(255 255 255 / 0.5);
-  --glass-strong: rgb(255 255 255 / 0.78);
-  --glass-edge: rgb(255 255 255 / 0.9);
-  --glass-border: rgb(29 91 216 / 0.12);
-  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 12px 40px -12px rgb(19 58 138 / 0.22),
-    0 2px 6px rgb(19 58 138 / 0.06);
-  --blur: blur(22px) saturate(170%);
-
-  /* Text */
-  --text: #0c1b3a;
-  --text-muted: #4a5a7a;
-  --accent: var(--blue-600);
-  --accent-soft: rgb(47 111 240 / 0.1);
-
-  /* Severity */
-  --critical: #c2253b;
-  --critical-glass: rgb(255 228 233 / 0.62);
-  --warning: #a85a00;
-  --warning-glass: rgb(255 240 218 / 0.62);
-  --info: var(--blue-800);
-  --info-glass: rgb(238 244 255 / 0.62);
-  --ok: #18794e;
-
-  /* Light blobs behind the glass */
-  --glow-1: rgb(47 111 240 / 0.45);
-  --glow-2: rgb(143 182 255 / 0.7);
-  --glow-3: rgb(110 195 255 / 0.5);
-
-  --radius: 22px;
-  --radius-sm: 14px;
+  --bg: #eef3fa;
+  --panel: rgb(255 255 255 / 0.82);
+  --panel-solid: #ffffff;
+  --border: #d5dfec;
+  --border-strong: #b9c7da;
+  --text: #13213a;
+  --text-muted: #56657e;
+  --accent: #1f5fd1;
+  --accent-hover: #184fb0;
+  --accent-tint: #e8f0fd;
+  --on-accent: #ffffff;
+  --critical: #b42335;
+  --warning: #9a5200;
+  --info: #56657e;
+  --ok: #1b7a4b;
+  --frost: blur(14px) saturate(140%);
+  --radius: 6px;
+  --radius-sm: 4px;
+  --shadow: 0 1px 2px rgb(19 33 58 / 0.06);
 
   color-scheme: light;
-  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   line-height: 1.55;
   color: var(--text);
-  font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #060f24;
-    --glass: rgb(20 40 86 / 0.45);
-    --glass-strong: rgb(24 48 102 / 0.62);
-    --glass-edge: rgb(160 195 255 / 0.22);
-    --glass-border: rgb(143 182 255 / 0.16);
-    --glass-shadow: 0 1px 0 rgb(170 200 255 / 0.12) inset, 0 16px 48px -16px rgb(0 0 0 / 0.6);
-    --text: #eaf1ff;
-    --text-muted: #a8b8d8;
-    --accent: var(--blue-300);
-    --accent-soft: rgb(143 182 255 / 0.14);
-    --critical: #ff8a9a;
-    --critical-glass: rgb(120 28 48 / 0.38);
-    --warning: #ffc069;
-    --warning-glass: rgb(110 66 10 / 0.38);
-    --info: var(--blue-100);
-    --info-glass: rgb(40 70 140 / 0.32);
-    --ok: #6fe3a8;
-    --glow-1: rgb(47 111 240 / 0.42);
-    --glow-2: rgb(29 91 216 / 0.38);
-    --glow-3: rgb(60 150 255 / 0.22);
+    --bg: #0c1424;
+    --panel: rgb(20 31 52 / 0.85);
+    --panel-solid: #141f34;
+    --border: #26354f;
+    --border-strong: #354766;
+    --text: #e6edf8;
+    --text-muted: #9aa9c0;
+    --accent: #6d9cf2;
+    --accent-hover: #8cb2f6;
+    --accent-tint: #172a4d;
+    --on-accent: #0c1424;
+    --critical: #f28b98;
+    --warning: #f0b35e;
+    --info: #9aa9c0;
+    --ok: #6fd3a1;
+    --shadow: none;
     color-scheme: dark;
   }
 }
@@ -88,11 +62,11 @@
   box-sizing: border-box;
 }
 
+/* The background lives on <html> only: a body background would cover the wash below. */
 html {
   background: var(--bg);
 }
 
-/* The background colour lives on <html> only: a body background would paint over the glow below. */
 body {
   margin: 0;
   min-height: 100vh;
@@ -100,53 +74,50 @@ body {
   overflow-x: hidden;
 }
 
-/* Soft blue light the glass panels sit on. Fixed so it stays put while content scrolls. */
+/* A single, faint blue wash behind the panels so the frost has something to soften. */
 body::before {
   content: '';
   position: fixed;
-  inset: -20vmax;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    /* The layer overflows the screen by 20vmax on each side, so ~25–75% is what's visible. */
-    radial-gradient(30vmax 30vmax at 28% 26%, var(--glow-2), transparent 70%),
-    radial-gradient(26vmax 26vmax at 74% 34%, var(--glow-1), transparent 70%),
-    radial-gradient(32vmax 32vmax at 60% 74%, var(--glow-3), transparent 70%),
-    radial-gradient(22vmax 22vmax at 30% 70%, var(--glow-1), transparent 72%);
-  filter: blur(36px);
-  animation: drift 28s ease-in-out infinite alternate;
+  background: radial-gradient(80vmax 50vmax at 50% -10%, rgb(31 95 209 / 0.12), transparent 70%);
 }
 
-@keyframes drift {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(-2vmax, 1.5vmax, 0) scale(1.06);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body::before {
-    animation: none;
-  }
-}
-
-/* Shared frosted-glass surface. */
-.glass {
-  background: var(--glass);
-  border: 1px solid var(--glass-border);
-  border-top-color: var(--glass-edge);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
+/* Shared panel surface. */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass {
-    background: var(--glass-strong);
+  .panel {
+    background: var(--panel-solid);
   }
+}
+
+/* The one button style: solid blue. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.button:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 button {
@@ -157,17 +128,12 @@ button {
 
 a {
   color: var(--accent);
-  text-underline-offset: 3px;
+  text-underline-offset: 2px;
 }
 
 :focus-visible {
-  outline: 2px solid var(--blue-500);
-  outline-offset: 3px;
-}
-
-::selection {
-  background: var(--blue-100);
-  color: var(--blue-950);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .visually-hidden {

@@ -1,9 +1,8 @@
 <script lang="ts">
   interface Props {
     onfiles: (files: File[]) => void
-    compact?: boolean
   }
-  let { onfiles, compact = false }: Props = $props()
+  let { onfiles }: Props = $props()
 
   let dragging = $state(false)
   let input: HTMLInputElement
@@ -24,12 +23,10 @@
 
 <svelte:window ondragover={(e) => e.preventDefault()} ondrop={(e) => e.preventDefault()} />
 
-<button
-  type="button"
-  class="zone glass"
+<section
+  class="zone panel"
   class:dragging
-  class:compact
-  onclick={() => input.click()}
+  aria-label="Add files"
   ondragenter={(e) => {
     e.preventDefault()
     dragging = true
@@ -40,123 +37,62 @@
   }}
   ondrop={handleDrop}
 >
-  <span class="inner">
-    <span class="orb" aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <path d="M12 15.5V4.5m0 0-4.2 4.2M12 4.5l4.2 4.2M4.5 14.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3" />
-      </svg>
-    </span>
-    {#if compact}
-      <span class="title">Drop more files, or click to choose</span>
-    {:else}
-      <span class="title">Drop a file to see what it reveals</span>
-      <span class="hint">or click to choose · photos, PDFs and Word documents</span>
-    {/if}
-  </span>
-</button>
-<input bind:this={input} type="file" multiple class="visually-hidden" tabindex="-1" onchange={handleChange} />
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M7 3.5h7l4 4v13H7zM14 3.5v4h4M12.5 17.5v-6m0 0-2.5 2.5m2.5-2.5 2.5 2.5" />
+  </svg>
+  <div class="text">
+    <p class="title">{dragging ? 'Drop to check these files' : 'Drag files here'}</p>
+    <p class="hint">JPEG, PNG, WebP, HEIC, AVIF, PDF or Word (.docx), up to 512 MB</p>
+  </div>
+  <button type="button" class="button" onclick={() => input.click()}>Choose files</button>
+  <input bind:this={input} type="file" multiple class="visually-hidden" tabindex="-1" onchange={handleChange} />
+</section>
 
 <style>
   .zone {
-    display: block;
-    width: 100%;
-    padding: 10px;
-    text-align: center;
-    transition:
-      transform 0.2s ease,
-      box-shadow 0.2s ease,
-      background 0.2s ease;
-  }
-  .inner {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 6px;
-    padding: 52px 20px;
-    border-radius: calc(var(--radius) - 8px);
-    border: 1.5px dashed rgb(47 111 240 / 0.32);
-    transition:
-      border-color 0.2s ease,
-      background 0.2s ease;
+    gap: 16px;
+    padding: 22px 20px;
+    border-style: dashed;
+    border-color: var(--border-strong);
   }
-  .zone:hover,
   .zone.dragging {
-    transform: translateY(-2px);
-    background: var(--glass-strong);
+    border-color: var(--accent);
+    border-style: solid;
+    background: var(--accent-tint);
   }
-  .zone:hover .inner,
-  .zone.dragging .inner {
-    border-color: var(--blue-500);
-    background: var(--accent-soft);
-  }
-  .zone.dragging .orb {
-    transform: scale(1.08);
-  }
-  .orb {
-    display: grid;
-    place-items: center;
-    width: 60px;
-    height: 60px;
-    margin-bottom: 8px;
-    border-radius: 50%;
-    background: linear-gradient(145deg, var(--blue-500), var(--blue-800));
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.5) inset,
-      0 10px 24px -8px rgb(29 91 216 / 0.6);
-    transition: transform 0.2s ease;
-  }
-  .orb svg {
-    width: 28px;
-    height: 28px;
+  .icon {
+    flex: none;
+    width: 36px;
+    height: 36px;
     fill: none;
-    stroke: #fff;
-    stroke-width: 1.9;
+    stroke: var(--accent);
+    stroke-width: 1.5;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  .text {
+    flex: 1;
+    min-width: 0;
+  }
   .title {
-    font-size: 1.12rem;
-    font-weight: 680;
-    letter-spacing: -0.01em;
+    margin: 0;
+    font-weight: 600;
+    font-size: 1rem;
   }
   .hint {
+    margin: 2px 0 0;
+    font-size: 0.85rem;
     color: var(--text-muted);
-    font-size: 0.9rem;
   }
-
-  .compact .inner {
-    flex-direction: row;
-    justify-content: center;
-    gap: 12px;
-    padding: 14px;
-  }
-  .compact .orb {
-    width: 36px;
-    height: 36px;
-    margin: 0;
-  }
-  .compact .orb svg {
-    width: 18px;
-    height: 18px;
-  }
-  .compact .title {
-    font-size: 0.95rem;
-    font-weight: 600;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .zone,
-    .orb {
-      transition: none;
+  @media (max-width: 520px) {
+    .zone {
+      flex-wrap: wrap;
     }
-    .zone:hover,
-    .zone.dragging {
-      transform: none;
-    }
-  }
-  @media (max-width: 480px) {
-    .inner {
-      padding: 36px 14px;
+    .zone .button {
+      width: 100%;
+      justify-content: center;
     }
   }
 </style>

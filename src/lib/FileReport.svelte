@@ -13,13 +13,18 @@
   const SEVERITY_LABEL: Record<Severity, string> = {
     critical: 'Sensitive',
     warning: 'Worth checking',
-    info: 'Good to know',
+    info: 'Note',
   }
 
-  const counts = $derived.by(() => {
+  const summary = $derived.by(() => {
     const c = { critical: 0, warning: 0, info: 0 }
     for (const f of inventory?.findings ?? []) c[f.severity]++
-    return c
+    const parts: string[] = []
+    if (c.critical) parts.push(`${c.critical} sensitive`)
+    if (c.warning) parts.push(`${c.warning} worth checking`)
+    if (c.info) parts.push(`${c.info} ${c.info === 1 ? 'note' : 'notes'}`)
+    const level: Severity | 'ok' = c.critical ? 'critical' : c.warning ? 'warning' : 'ok'
+    return { text: parts.join(' · ') || 'Nothing found', level }
   })
 
   function formatSize(bytes: number): string {
@@ -35,21 +40,23 @@
   }
 </script>
 
-<article class="card glass" aria-busy={status === 'inspecting'}>
+<article class="card panel" aria-busy={status === 'inspecting'}>
   <header>
-    <span class="file-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M6.5 3h7l4 4v14h-11zM13.5 3v4h4" /></svg>
-    </span>
     <div class="file">
-      <h2 title={name}>{name}</h2>
-      {#if inventory}
-        <p class="meta">{inventory.format.label} · {formatSize(inventory.file.size)}</p>
-      {:else if status === 'inspecting'}
-        <p class="meta scanning">Looking inside…</p>
-      {:else}
-        <p class="meta">Couldn’t be read</p>
-      {/if}
+      <h3 title={name}>{name}</h3>
+      <p class="meta">
+        {#if inventory}
+          {inventory.format.label} · {formatSize(inventory.file.size)}
+        {:else if status === 'inspecting'}
+          Checking…
+        {:else}
+          Couldn’t be read
+        {/if}
+      </p>
     </div>
+    {#if inventory}
+      <span class="status {summary.level}">{summary.text}</span>
+    {/if}
     <button type="button" class="remove" onclick={onremove} aria-label={`Remove ${name}`}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
     </button>
@@ -58,18 +65,12 @@
   {#if status === 'error'}
     <p class="error">{error}</p>
   {:else if inventory}
-    <div class="summary">
-      {#if counts.critical}<span class="pill critical">{counts.critical} sensitive</span>{/if}
-      {#if counts.warning}<span class="pill warning">{counts.warning} worth checking</span>{/if}
-      {#if !counts.critical && !counts.warning}<span class="pill ok">Nothing sensitive found so far</span>{/if}
-    </div>
-
     <ul class="findings">
       {#each inventory.findings as finding (finding.id)}
         <li class="finding {finding.severity}">
-          <span class="badge">{SEVERITY_LABEL[finding.severity]}</span>
-          <h3>{finding.title}</h3>
-          <p>{finding.explanation}</p>
+          <p class="label">{SEVERITY_LABEL[finding.severity]}</p>
+          <h4>{finding.title}</h4>
+          <p class="text">{finding.explanation}</p>
           {#if finding.raw}
             <details>
               <summary>Technical details</summary>
@@ -89,187 +90,125 @@
 
 <style>
   .card {
-    padding: 18px;
+    overflow: hidden;
   }
   header {
     display: flex;
     align-items: center;
     gap: 12px;
-  }
-  .file-icon {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: linear-gradient(145deg, var(--blue-100), rgb(255 255 255 / 0.6));
-    border: 1px solid var(--glass-border);
-  }
-  .file-icon svg {
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: var(--blue-600);
-    stroke-width: 1.7;
-    stroke-linejoin: round;
+    padding: 12px 12px 12px 16px;
+    border-bottom: 1px solid var(--border);
   }
   .file {
     flex: 1;
     min-width: 0;
   }
-  h2 {
+  h3 {
     margin: 0;
-    font-size: 1.02rem;
-    font-weight: 680;
-    letter-spacing: -0.01em;
+    font-size: 0.98rem;
+    font-weight: 600;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .meta {
-    margin: 1px 0 0;
+    margin: 0;
+    font-size: 0.84rem;
     color: var(--text-muted);
-    font-size: 0.86rem;
   }
-  .scanning {
-    color: var(--accent);
-    animation: pulse 1.2s ease-in-out infinite;
+  .status {
+    flex: none;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ok);
   }
-  @keyframes pulse {
-    50% {
-      opacity: 0.45;
-    }
+  .status.warning {
+    color: var(--warning);
+  }
+  .status.critical {
+    color: var(--critical);
   }
   .remove {
     flex: none;
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     border: 1px solid transparent;
-    border-radius: 50%;
+    border-radius: var(--radius-sm);
     background: none;
     color: var(--text-muted);
   }
   .remove svg {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     stroke: currentColor;
     stroke-width: 2;
     stroke-linecap: round;
   }
   .remove:hover {
-    background: var(--glass-strong);
-    border-color: var(--glass-border);
+    border-color: var(--border);
     color: var(--text);
-  }
-
-  .summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 16px 0 14px;
-  }
-  .pill {
-    font-size: 0.8rem;
-    font-weight: 650;
-    padding: 4px 11px;
-    border-radius: 999px;
-    border: 1px solid transparent;
-  }
-  .pill.critical {
-    background: var(--critical-glass);
-    color: var(--critical);
-    border-color: rgb(194 37 59 / 0.18);
-  }
-  .pill.warning {
-    background: var(--warning-glass);
-    color: var(--warning);
-    border-color: rgb(168 90 0 / 0.18);
-  }
-  .pill.ok {
-    background: rgb(24 121 78 / 0.1);
-    color: var(--ok);
-    border-color: rgb(24 121 78 / 0.18);
   }
 
   .findings {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 10px;
   }
   .finding {
-    position: relative;
-    padding: 13px 15px 13px 19px;
-    border-radius: var(--radius-sm);
-    background: var(--info-glass);
-    border: 1px solid var(--glass-border);
-    overflow: hidden;
+    padding: 12px 16px 14px;
+    border-left: 3px solid transparent;
   }
-  .finding::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: var(--blue-500);
+  .finding + .finding {
+    border-top: 1px solid var(--border);
   }
   .finding.critical {
-    background: var(--critical-glass);
-  }
-  .finding.critical::before {
-    background: var(--critical);
+    border-left-color: var(--critical);
   }
   .finding.warning {
-    background: var(--warning-glass);
+    border-left-color: var(--warning);
   }
-  .finding.warning::before {
-    background: var(--warning);
-  }
-  .badge {
-    font-size: 0.7rem;
-    font-weight: 750;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+  .label {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
     color: var(--info);
   }
-  .critical .badge {
+  .critical .label {
     color: var(--critical);
   }
-  .warning .badge {
+  .warning .label {
     color: var(--warning);
   }
-  h3 {
-    margin: 2px 0 4px;
-    font-size: 0.98rem;
-    font-weight: 650;
+  h4 {
+    margin: 1px 0 3px;
+    font-size: 0.96rem;
+    font-weight: 600;
   }
-  .finding p {
+  .text {
     margin: 0;
     font-size: 0.9rem;
+    max-width: 70ch;
   }
   details {
-    margin-top: 8px;
-    font-size: 0.85rem;
+    margin-top: 6px;
+    font-size: 0.84rem;
   }
   summary {
     color: var(--accent);
-    font-weight: 550;
     cursor: pointer;
   }
   dl {
     display: grid;
     grid-template-columns: max-content 1fr;
-    gap: 3px 14px;
-    margin: 8px 0 0;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: var(--glass-strong);
-    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+    gap: 2px 14px;
+    margin: 6px 0 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--panel-solid);
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     font-size: 0.8rem;
   }
   dt {
@@ -280,25 +219,19 @@
     overflow-wrap: anywhere;
   }
   .error {
-    margin: 14px 0 0;
-    padding: 12px 14px;
-    border-radius: var(--radius-sm);
-    background: var(--critical-glass);
+    margin: 0;
+    padding: 12px 16px;
     color: var(--critical);
     font-size: 0.9rem;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .file-icon {
-      background: var(--accent-soft);
+  @media (max-width: 520px) {
+    header {
+      flex-wrap: wrap;
     }
-    .file-icon svg {
-      stroke: var(--blue-300);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .scanning {
-      animation: none;
+    .status {
+      order: 3;
+      width: 100%;
     }
   }
 </style>

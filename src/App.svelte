@@ -37,261 +37,234 @@
     entries = entries.filter((e) => e.key !== key)
   }
 
+  function clearAll() {
+    entries = []
+  }
+
   const REPO = 'https://github.com/phyxela/ozot'
 </script>
 
-<div class="page">
-  <header class="masthead glass">
-    <div class="brand">
+<header class="topbar">
+  <div class="inner">
+    <span class="brand">
       <svg viewBox="0 0 32 32" aria-hidden="true">
-        <defs>
-          <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#8fb6ff" />
-            <stop offset="1" stop-color="#1d5bd8" />
-          </linearGradient>
-        </defs>
-        <circle cx="16" cy="16" r="12" fill="none" stroke="url(#ring)" stroke-width="4.5" />
-        <circle cx="16" cy="16" r="4" fill="#1d5bd8" />
+        <circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="4.5" />
+        <circle cx="16" cy="16" r="4" fill="currentColor" />
       </svg>
-      <span>Ozot</span>
-    </div>
-    <p class="private">
+      Ozot
+    </span>
+    <span class="local">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9.5h-13z" /></svg>
-      Files never leave your device
-    </p>
-  </header>
+      Runs in your browser. Nothing is uploaded.
+    </span>
+  </div>
+</header>
 
-  <main>
-    {#if entries.length === 0}
-      <section class="hero">
-        <p class="eyebrow">Private file inspector</p>
-        <h1>See what your files reveal <span>before you share them.</span></h1>
-        <p class="lede">
-          Photos can carry the exact place they were taken. Documents remember who wrote them and what was deleted.
-          Ozot finds it, explains it in plain words, and helps you remove it.
-        </p>
-        <ul class="promises">
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z" /></svg>
-            Nothing is uploaded
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM3 3l18 18" /></svg>
-            No tracking, no account
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4z" /></svg>
-            Explained in plain words
-          </li>
-        </ul>
-      </section>
-    {/if}
-
-    <DropZone onfiles={addFiles} compact={entries.length > 0} />
-
-    {#if entries.length > 0}
-      <section class="results" aria-live="polite" aria-label="Results">
-        {#each entries as entry (entry.key)}
-          <FileReport
-            name={entry.name}
-            status={entry.status}
-            inventory={entry.inventory}
-            error={entry.error}
-            onremove={() => remove(entry.key)}
-          />
-        {/each}
-      </section>
-    {/if}
-  </main>
-
-  <footer class="glass">
+<main class="page">
+  <section class="intro">
+    <h1>Check a file before you share it</h1>
     <p>
-      Ozot runs entirely in your browser. There is no server: your files are read on your device and nothing is sent
-      anywhere. Ozot shows what it can detect, but can’t guarantee a file contains nothing else.
+      Photos and documents often carry information you can’t see: where a photo was taken, who wrote a document, or
+      text that was deleted. Ozot lists what it finds and explains each item.
+    </p>
+  </section>
+
+  <DropZone onfiles={addFiles} />
+
+  {#if entries.length > 0}
+    <section class="results" aria-live="polite" aria-labelledby="results-title">
+      <div class="results-head">
+        <h2 id="results-title">Results</h2>
+        <button type="button" class="link-button" onclick={clearAll}>Clear all</button>
+      </div>
+      {#each entries as entry (entry.key)}
+        <FileReport
+          name={entry.name}
+          status={entry.status}
+          inventory={entry.inventory}
+          error={entry.error}
+          onremove={() => remove(entry.key)}
+        />
+      {/each}
+    </section>
+  {:else}
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol>
+        <li><strong>Add a file.</strong> It is read by your browser, on your device.</li>
+        <li><strong>Review the results.</strong> Each finding says what it is and why it matters.</li>
+        <li><strong>Clean it</strong> <span class="soon">(coming soon)</span>. Remove what you don’t want to share.</li>
+      </ol>
+    </section>
+  {/if}
+</main>
+
+<footer class="footer">
+  <div class="inner">
+    <p>
+      Ozot has no server: files are read on your device and never sent anywhere. It reports what it can detect and
+      can’t guarantee a file contains nothing else.
     </p>
     <nav aria-label="About Ozot">
       <a href={`${REPO}/blob/main/PRIVACY.md`} rel="noopener noreferrer">Privacy</a>
       <a href={`${REPO}/blob/main/SECURITY.md`} rel="noopener noreferrer">Security</a>
       <a href="./third-party-licenses.md">Open-source licences</a>
       <a href={REPO} rel="noopener noreferrer">Source code</a>
-      <a href={`${REPO}/blob/main/LICENSE`} rel="noopener noreferrer">Free software (AGPL-3.0)</a>
+      <a href={`${REPO}/blob/main/LICENSE`} rel="noopener noreferrer">AGPL-3.0</a>
     </nav>
-  </footer>
-</div>
+  </div>
+</footer>
 
 <style>
+  .inner,
   .page {
-    max-width: 800px;
+    max-width: 760px;
     margin: 0 auto;
-    padding: 20px 16px 32px;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    gap: 28px;
+    padding-left: 16px;
+    padding-right: 16px;
   }
 
-  /* Header: a floating glass bar */
-  .masthead {
+  /* Top bar: plain row with a bottom rule */
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    -webkit-backdrop-filter: var(--frost);
+    backdrop-filter: var(--frost);
+  }
+  .topbar .inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px 16px;
     flex-wrap: wrap;
-    padding: 10px 14px 10px 16px;
-    border-radius: 999px;
-    position: sticky;
-    top: 12px;
-    z-index: 10;
+    min-height: 56px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 9px;
-    font-weight: 750;
-    font-size: 1.2rem;
-    letter-spacing: -0.02em;
-    color: var(--blue-950);
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text);
   }
   .brand svg {
-    width: 28px;
-    height: 28px;
+    width: 22px;
+    height: 22px;
+    color: var(--accent);
   }
-  .private {
+  .local {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin: 0;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-size: 0.82rem;
-    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text-muted);
   }
-  .private svg {
+  .local svg {
     width: 15px;
     height: 15px;
     fill: none;
-    stroke: currentColor;
+    stroke: var(--ok);
     stroke-width: 2;
     stroke-linejoin: round;
     stroke-linecap: round;
   }
 
-  main {
-    flex: 1;
+  .page {
+    padding-top: 40px;
+    padding-bottom: 48px;
+    min-height: calc(100vh - 57px - 120px);
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 24px;
   }
 
-  /* Hero */
-  .hero {
-    padding: 28px 4px 6px;
-  }
-  .eyebrow {
-    margin: 0 0 14px;
-    font-size: 0.78rem;
+  .intro h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.6rem, 4.5vw, 2.1rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--accent);
   }
-  h1 {
-    margin: 0 0 16px;
-    font-size: clamp(2rem, 6vw, 3.25rem);
-    line-height: 1.06;
-    letter-spacing: -0.035em;
-    font-weight: 780;
-    color: var(--blue-950);
-    text-wrap: balance;
-  }
-  h1 span {
-    display: block;
-    background: linear-gradient(100deg, var(--blue-600) 10%, var(--blue-300) 95%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .lede {
+  .intro p {
     margin: 0;
-    max-width: 58ch;
-    font-size: 1.08rem;
+    max-width: 62ch;
     color: var(--text-muted);
+    font-size: 1.02rem;
   }
-  .promises {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    list-style: none;
-    padding: 0;
-    margin: 22px 0 0;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 650;
   }
-  .promises li {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 7px 13px;
-    border-radius: 999px;
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    -webkit-backdrop-filter: var(--blur);
-    backdrop-filter: var(--blur);
-    font-size: 0.86rem;
-    font-weight: 550;
+
+  .how ol {
+    margin: 10px 0 0;
+    padding-left: 1.3em;
+    color: var(--text-muted);
+    display: grid;
+    gap: 6px;
+  }
+  .how strong {
     color: var(--text);
+    font-weight: 600;
   }
-  .promises svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.9;
-    stroke-linejoin: round;
-    stroke-linecap: round;
+  .soon {
+    color: var(--text-muted);
+    font-style: italic;
   }
 
   .results {
     display: grid;
-    gap: 16px;
+    gap: 12px;
   }
-
-  footer {
-    padding: 18px 20px;
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    border-radius: var(--radius-sm);
-  }
-  footer p {
-    margin: 0 0 10px;
-    max-width: 70ch;
-  }
-  footer nav {
+  .results-head {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
+    align-items: baseline;
+    justify-content: space-between;
   }
-  footer a {
-    font-weight: 600;
-    text-decoration: none;
+  .link-button {
+    border: none;
+    background: none;
+    padding: 0;
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 500;
   }
-  footer a:hover {
+  .link-button:hover {
     text-decoration: underline;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .brand,
-    h1 {
-      color: var(--text);
-    }
+  .footer {
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .footer .inner {
+    padding-top: 20px;
+    padding-bottom: 28px;
+  }
+  .footer p {
+    margin: 0 0 8px;
+    max-width: 70ch;
+  }
+  .footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .footer a {
+    text-decoration: none;
+  }
+  .footer a:hover {
+    text-decoration: underline;
   }
 
   @media (max-width: 520px) {
-    .masthead {
-      border-radius: var(--radius-sm);
-    }
-    .hero {
-      padding-top: 12px;
+    .page {
+      padding-top: 28px;
     }
   }
 </style>
