@@ -1,0 +1,183 @@
+/*
+ * Ozot visual system — "frosted glass".
+ * White, translucent panels floating over soft blue light. Panels blur what's behind them
+ * (backdrop-filter) and carry a thin bright edge, like frosted glass catching light.
+ * No web fonts or images: everything is CSS, so nothing is fetched from elsewhere.
+ */
+:root {
+  /* Blues */
+  --blue-950: #0a1f4d;
+  --blue-800: #133a8a;
+  --blue-600: #1d5bd8;
+  --blue-500: #2f6ff0;
+  --blue-300: #8fb6ff;
+  --blue-100: #dce8ff;
+  --blue-50: #eef4ff;
+
+  /* Surfaces */
+  --bg: #f4f8ff;
+  --glass: rgb(255 255 255 / 0.5);
+  --glass-strong: rgb(255 255 255 / 0.78);
+  --glass-edge: rgb(255 255 255 / 0.9);
+  --glass-border: rgb(29 91 216 / 0.12);
+  --glass-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 12px 40px -12px rgb(19 58 138 / 0.22),
+    0 2px 6px rgb(19 58 138 / 0.06);
+  --blur: blur(22px) saturate(170%);
+
+  /* Text */
+  --text: #0c1b3a;
+  --text-muted: #4a5a7a;
+  --accent: var(--blue-600);
+  --accent-soft: rgb(47 111 240 / 0.1);
+
+  /* Severity */
+  --critical: #c2253b;
+  --critical-glass: rgb(255 228 233 / 0.62);
+  --warning: #a85a00;
+  --warning-glass: rgb(255 240 218 / 0.62);
+  --info: var(--blue-800);
+  --info-glass: rgb(238 244 255 / 0.62);
+  --ok: #18794e;
+
+  /* Light blobs behind the glass */
+  --glow-1: rgb(47 111 240 / 0.45);
+  --glow-2: rgb(143 182 255 / 0.7);
+  --glow-3: rgb(110 195 255 / 0.5);
+
+  --radius: 22px;
+  --radius-sm: 14px;
+
+  color-scheme: light;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  line-height: 1.55;
+  color: var(--text);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #060f24;
+    --glass: rgb(20 40 86 / 0.45);
+    --glass-strong: rgb(24 48 102 / 0.62);
+    --glass-edge: rgb(160 195 255 / 0.22);
+    --glass-border: rgb(143 182 255 / 0.16);
+    --glass-shadow: 0 1px 0 rgb(170 200 255 / 0.12) inset, 0 16px 48px -16px rgb(0 0 0 / 0.6);
+    --text: #eaf1ff;
+    --text-muted: #a8b8d8;
+    --accent: var(--blue-300);
+    --accent-soft: rgb(143 182 255 / 0.14);
+    --critical: #ff8a9a;
+    --critical-glass: rgb(120 28 48 / 0.38);
+    --warning: #ffc069;
+    --warning-glass: rgb(110 66 10 / 0.38);
+    --info: var(--blue-100);
+    --info-glass: rgb(40 70 140 / 0.32);
+    --ok: #6fe3a8;
+    --glow-1: rgb(47 111 240 / 0.42);
+    --glow-2: rgb(29 91 216 / 0.38);
+    --glow-3: rgb(60 150 255 / 0.22);
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+}
+
+/* The background colour lives on <html> only: a body background would paint over the glow below. */
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* Soft blue light the glass panels sit on. Fixed so it stays put while content scrolls. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    /* The layer overflows the screen by 20vmax on each side, so ~25–75% is what's visible. */
+    radial-gradient(30vmax 30vmax at 28% 26%, var(--glow-2), transparent 70%),
+    radial-gradient(26vmax 26vmax at 74% 34%, var(--glow-1), transparent 70%),
+    radial-gradient(32vmax 32vmax at 60% 74%, var(--glow-3), transparent 70%),
+    radial-gradient(22vmax 22vmax at 30% 70%, var(--glow-1), transparent 72%);
+  filter: blur(36px);
+  animation: drift 28s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-2vmax, 1.5vmax, 0) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+/* Shared frosted-glass surface. */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-radius: var(--radius);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--glass-strong);
+  }
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue-500);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--blue-100);
+  color: var(--blue-950);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
