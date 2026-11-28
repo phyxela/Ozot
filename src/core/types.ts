@@ -59,6 +59,10 @@ export interface Finding {
   explanation: string
   /** Raw technical fields for experts (field name → value). */
   raw?: Record<string, string>
+  /** An image hidden inside the file (e.g. an embedded preview), shown to the user. */
+  preview?: { mime: string; bytes: Uint8Array; alt: string }
+  /** An optional outside link. Only followed if the user clicks it. */
+  link?: { href: string; label: string }
 }
 
 export interface FileFacts {

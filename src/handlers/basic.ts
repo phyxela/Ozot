@@ -1,4 +1,4 @@
-import { extensionOf, FORMATS, PLANNED_FORMATS } from '../core/formats'
+import { DEEP_FORMATS, extensionOf, FORMATS, PLANNED_FORMATS } from '../core/formats'
 import type { Finding, FormatInfo, Handler } from '../core/types'
 
 /**
@@ -39,6 +39,8 @@ export const basicHandler: Handler = {
         title: 'Ozot doesn’t recognise this type of file',
         explanation: 'Ozot couldn’t identify this file from its contents, so it can’t check it for hidden data yet.',
       })
+    } else if (DEEP_FORMATS.includes(format.id)) {
+      // A format-specific handler reports on this file.
     } else if (PLANNED_FORMATS.includes(format.id)) {
       findings.push({
         id: 'basic.deep-pending',

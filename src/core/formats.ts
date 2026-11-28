@@ -30,8 +30,11 @@ export const FORMATS: Record<FormatId, FormatInfo> = {
   unknown: { id: 'unknown', label: 'Unknown file type', extensions: [], mime: 'application/octet-stream' },
 }
 
-/** Formats whose deep inspection is planned for V1 (see docs/PLAN.md). */
-export const PLANNED_FORMATS: FormatId[] = ['jpeg', 'png', 'webp', 'heic', 'avif', 'docx', 'pdf']
+/** Formats Ozot already inspects in depth. */
+export const DEEP_FORMATS: FormatId[] = ['jpeg', 'png', 'webp', 'heic', 'avif']
+
+/** Formats whose deep inspection is planned for V1 but not built yet (see docs/PLAN.md). */
+export const PLANNED_FORMATS: FormatId[] = ['docx', 'pdf']
 
 export function extensionOf(name: string): string {
   const dot = name.lastIndexOf('.')

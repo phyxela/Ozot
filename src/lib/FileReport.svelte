@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Inventory, Severity } from '../core/types'
+  import Preview from './Preview.svelte'
 
   interface Props {
     name: string
@@ -71,6 +72,14 @@
           <p class="label">{SEVERITY_LABEL[finding.severity]}</p>
           <h4>{finding.title}</h4>
           <p class="text">{finding.explanation}</p>
+          {#if finding.preview}
+            <Preview mime={finding.preview.mime} bytes={finding.preview.bytes} alt={finding.preview.alt} />
+          {/if}
+          {#if finding.link}
+            <p class="outlink">
+              <a href={finding.link.href} target="_blank" rel="noopener noreferrer">{finding.link.label}</a>
+            </p>
+          {/if}
           {#if finding.raw}
             <details>
               <summary>Technical details</summary>
@@ -190,6 +199,10 @@
     margin: 0;
     font-size: 0.9rem;
     max-width: 70ch;
+  }
+  .outlink {
+    margin: 6px 0 0;
+    font-size: 0.86rem;
   }
   details {
     margin-top: 6px;

@@ -17,5 +17,7 @@
     "checkJs": true,
     "moduleDetection": "force"
   },
-  "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte"]
+  "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.svelte"],
+  // Tests run in Node and are checked with tsconfig.test.json.
+  "exclude": ["src/**/*.test.ts", "src/test-utils/**"]
 }
