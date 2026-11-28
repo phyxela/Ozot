@@ -2,17 +2,60 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="no-referrer" />
+    <title>Ozot — Check what your files reveal before you share them</title>
     <meta
       name="description"
-      content="See what's hidden in your file, and what you'll lose before you convert it. Runs entirely in your browser — files are never uploaded."
+      content="Find hidden information in photos and documents — location, author, edit history — before you share them. Free, open source, and runs entirely in your browser: files are never uploaded."
     />
-    <title>Ozot</title>
+    <link rel="canonical" href="https://phyxela.github.io/Ozot/" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="theme-color" content="#1f5fd1" />
+    <meta name="google-site-verification" content="Ss95soz3lIoN3g8uQOCxW3sF3PQtxrA23P77amI8Yqk" />
+
+    <!-- Link previews (WhatsApp, Discord, X, LinkedIn…) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ozot" />
+    <meta property="og:url" content="https://phyxela.github.io/Ozot/" />
+    <meta property="og:title" content="Ozot — Check what your files reveal before you share them" />
+    <meta
+      property="og:description"
+      content="Find hidden location, author and edit history in your photos and documents. Runs in your browser — nothing is uploaded."
+    />
+    <meta property="og:image" content="https://phyxela.github.io/Ozot/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ozot: check a file before you share it" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Structured data for search engines (a data block: never executed) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Ozot",
+        "url": "https://phyxela.github.io/Ozot/",
+        "description": "Find hidden information in photos and documents before you share them. Runs entirely in your browser; files are never uploaded.",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html"
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <h1>Ozot — Check a file before you share it</h1>
+      <p>
+        Photos and documents often carry information you can’t see: where a photo was taken, who wrote a document, or
+        text that was deleted. Ozot finds it and explains it, entirely in your browser. Please enable JavaScript to use
+        it.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

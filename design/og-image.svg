@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Source for public/og-image.png (link preview image). Regenerate with:
+       rsvg-convert -w 1200 -h 630 design/og-image.svg -o public/og-image.png -->
+  <rect width="1200" height="630" fill="#eef3fa"/>
+  <rect x="0" y="0" width="1200" height="8" fill="#1f5fd1"/>
+
+  <g transform="translate(96 96)">
+    <circle cx="28" cy="28" r="21" fill="none" stroke="#1f5fd1" stroke-width="8"/>
+    <circle cx="28" cy="28" r="7" fill="#1f5fd1"/>
+    <text x="72" y="42" font-family="DejaVu Sans, Arial, sans-serif" font-size="40" font-weight="700" fill="#13213a">Ozot</text>
+  </g>
+
+  <text x="96" y="290" font-family="DejaVu Sans, Arial, sans-serif" font-size="68" font-weight="700" fill="#13213a" letter-spacing="-1">Check a file before</text>
+  <text x="96" y="372" font-family="DejaVu Sans, Arial, sans-serif" font-size="68" font-weight="700" fill="#13213a" letter-spacing="-1">you share it</text>
+
+  <text x="96" y="446" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" fill="#56657e">Find hidden location, author and edit history in photos and documents.</text>
+
+  <g transform="translate(96 500)">
+    <rect width="620" height="56" rx="6" fill="#ffffff" stroke="#d5dfec" stroke-width="2"/>
+    <path d="M26 26v-6a10 10 0 0 1 20 0v6M22 26h28v20H22z" fill="none" stroke="#1b7a4b" stroke-width="3.5" stroke-linejoin="round"/>
+    <text x="68" y="37" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#13213a">Runs in your browser. Nothing is uploaded.</text>
+  </g>
+</svg>
